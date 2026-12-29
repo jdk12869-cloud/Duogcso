@@ -3,197 +3,341 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#16A34A" />
+  <meta name="theme-color" content="#059669" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="DuoGCSE" />
-  <title>DuoGCSE — Calm Study</title>
+  <title>DuoGCSE — Calm GCSE Study Quests</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
             sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+            mono: ['JetBrains Mono', 'monospace'],
           },
           colors: {
-            canvas: '#F4F9F5',
+            canvas: '#F6FBF8',
             surface: '#FFFFFF',
-            ink: '#132A1E',
-            secondary: '#456352',
-            muted: '#7B9687',
-            line: '#D7E8DD',
-            emeraldMain: '#16A34A',
-            emeraldDark: '#15803D',
-            mintSoft: '#E6F5EC',
+            ink: '#0F241A',
+            secondary: '#476256',
+            muted: '#7D968B',
+            line: '#D7E8DF',
+            brand: '#059669',
+            'brand-hover': '#047857',
+          },
+          boxShadow: {
+            card: '0 1px 3px rgba(15, 36, 26, 0.05), 0 1px 2px rgba(15, 36, 26, 0.03)',
+            elevated: '0 14px 32px -8px rgba(15, 36, 26, 0.12), 0 4px 12px -2px rgba(15, 36, 26, 0.05)',
           }
         }
       }
-    };
+    }
   </script>
   <style>
     body {
-      background: #F4F9F5;
-      color: #132A1E;
+      background-color: #F6FBF8;
+      color: #0F241A;
       -webkit-font-smoothing: antialiased;
       padding-bottom: env(safe-area-inset-bottom);
     }
-    .node-btn {
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-    .node-btn:hover {
-      transform: translateY(-2px) scale(1.03);
-    }
+
+    /* Subtle green-tinted scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #B7D5C6; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #8BB8A2; }
+
+    /* Cloze chips */
     .cloze-blank {
       display: inline-block;
       min-width: 76px;
-      padding: 0 8px;
-      border-radius: 7px;
-      border: 1.5px dashed #16A34A;
-      background: #E6F5EC;
-      color: #15803D;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px dashed #059669;
+      background: #ECFDF5;
+      color: #047857;
       font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9em;
       font-weight: 600;
+      margin: 0 3px;
     }
     .cloze-revealed {
       display: inline-block;
       padding: 0 8px;
-      border-radius: 7px;
-      border: 1.5px solid #16A34A;
-      background: #DCFCE7;
-      color: #14532D;
-      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid #A7F3D0;
+      background: #D1FAE5;
+      color: #065F46;
+      font-weight: 600;
+      margin: 0 3px;
+    }
+
+    /* Node trail hover/active polish */
+    .path-node-btn {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .path-node-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+    }
+    .dot-live {
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="bg-canvas text-ink font-sans min-h-screen flex flex-col selection:bg-emerald-100 selection:text-emerald-950">
 
-  <!-- SIMPLE TOP BAR (4 actions max) -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-line">
-    <div class="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-xl bg-emeraldMain text-white font-extrabold text-sm flex items-center justify-center">G</div>
-        <span class="font-extrabold text-sm tracking-tight text-ink">DuoGCSE</span>
+  <!-- TOP HEADER -->
+  <header class="bg-surface/95 backdrop-blur-md border-b border-line sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-4 min-w-0">
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="w-8 h-8 rounded-xl bg-brand text-white flex items-center justify-center font-bold text-sm shadow-sm">
+            G
+          </div>
+          <div class="leading-tight">
+            <div class="font-bold text-sm tracking-tight text-ink">DuoGCSE</div>
+            <div class="text-[11px] text-muted hidden sm:block">Calm Quests</div>
+          </div>
+        </div>
+
+        <!-- 4 Simplified Tabs -->
+        <nav class="hidden md:flex items-center p-1 bg-emerald-50/80 border border-line rounded-xl gap-1" id="desktop-nav">
+          <button type="button" data-tab="path" class="nav-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-ink shadow-sm transition-all">Path</button>
+          <button type="button" data-tab="cards" class="nav-btn px-3.5 py-1.5 text-xs font-medium rounded-lg text-secondary hover:text-ink transition-all">Cards</button>
+          <button type="button" data-tab="ai" class="nav-btn px-3.5 py-1.5 text-xs font-medium rounded-lg text-secondary hover:text-ink transition-all">AI</button>
+          <button type="button" data-tab="more" class="nav-btn px-3.5 py-1.5 text-xs font-medium rounded-lg text-secondary hover:text-ink transition-all">More</button>
+        </nav>
       </div>
 
-      <nav class="flex items-center gap-1 bg-canvas p-1 rounded-xl border border-line">
-        <button type="button" data-tab="path" class="nav-tab px-3 py-1 rounded-lg text-xs font-bold bg-emeraldMain text-white">Path</button>
-        <button type="button" data-tab="cards" class="nav-tab px-3 py-1 rounded-lg text-xs font-semibold text-secondary">Cards</button>
-        <button type="button" data-tab="ai" class="nav-tab px-3 py-1 rounded-lg text-xs font-semibold text-secondary">AI</button>
-        <button type="button" data-tab="more" class="nav-tab px-3 py-1 rounded-lg text-xs font-semibold text-secondary">More</button>
-      </nav>
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 border border-emerald-200/80 rounded-full text-xs">
+          <span class="text-emerald-700 font-semibold tabular-nums" id="hdr-xp">0 XP</span>
+          <span class="text-emerald-300">·</span>
+          <span class="text-emerald-800 font-medium tabular-nums" id="hdr-streak">0d</span>
+        </div>
 
-      <div class="flex items-center gap-1.5">
-        <button id="btn-tutorial" type="button" class="px-2.5 py-1.5 rounded-xl bg-mintSoft text-emeraldDark text-xs font-bold">Guide</button>
-        <button id="btn-api" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-line text-xs font-bold text-ink">
-          <span id="api-dot" class="w-2 h-2 rounded-full bg-rose-500"></span>
-          <span>Key</span>
+        <button type="button" id="open-guide-btn" class="px-3 py-1.5 bg-white hover:bg-emerald-50 border border-line rounded-full text-xs font-medium text-secondary hover:text-ink transition-colors">
+          Guide
+        </button>
+
+        <button type="button" id="open-api-modal" class="flex items-center gap-2 px-3 py-1.5 bg-white hover:bg-emerald-50 border border-line rounded-full text-xs font-medium transition-colors shadow-sm">
+          <span id="api-status-dot" class="w-2 h-2 rounded-full bg-rose-500"></span>
+          <span id="api-status-text" class="text-secondary">API Key</span>
         </button>
       </div>
     </div>
+
+    <!-- Mobile Tab Bar -->
+    <nav class="md:hidden flex border-t border-line bg-emerald-50/70 px-2 py-1.5 gap-1">
+      <button type="button" data-tab="path" class="nav-btn flex-1 py-2 text-xs font-semibold rounded-lg bg-white text-ink shadow-sm">Path</button>
+      <button type="button" data-tab="cards" class="nav-btn flex-1 py-2 text-xs font-medium rounded-lg text-secondary">Cards</button>
+      <button type="button" data-tab="ai" class="nav-btn flex-1 py-2 text-xs font-medium rounded-lg text-secondary">AI</button>
+      <button type="button" data-tab="more" class="nav-btn flex-1 py-2 text-xs font-medium rounded-lg text-secondary">More</button>
+    </nav>
   </header>
 
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-ink text-white text-xs font-semibold shadow-lg"></div>
+  <!-- RUNTIME ERROR / TOAST BANNER -->
+  <div id="error-banner" class="hidden max-w-6xl w-full mx-auto px-4 sm:px-6 pt-3">
+    <div class="bg-rose-50 border border-rose-200 text-rose-800 rounded-xl px-4 py-2.5 text-xs font-medium flex items-center justify-between gap-3">
+      <span id="error-banner-text">Something went wrong.</span>
+      <button type="button" id="dismiss-error-btn" class="text-rose-600 hover:underline font-semibold">Dismiss</button>
+    </div>
+  </div>
 
-  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 space-y-5">
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl text-xs font-medium shadow-elevated bg-ink text-white"></div>
 
-    <!-- TAB 1: CALM PATH & QUESTS -->
-    <section id="tab-path" class="tab-panel space-y-4">
-      <div class="bg-white border border-line rounded-3xl p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- PWA Install Strip (shown when browser fires beforeinstallprompt) -->
+    <div id="install-banner" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="text-xs text-emerald-950">
+        <span class="font-semibold">Install DuoGCSE</span> — add it to your tablet or phone home screen for full-screen study.
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="btn-install-app" class="px-3.5 py-1.5 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs font-semibold">Install</button>
+        <button type="button" id="btn-dismiss-install" class="px-2.5 py-1.5 text-xs text-emerald-800 hover:underline">Later</button>
+      </div>
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- TAB 1: QUEST PATH (REALM DOCK + BEZIER MOCK EXAMS)    -->
+    <!-- ===================================================== -->
+    <section id="tab-path" class="tab-panel space-y-5">
+
+      <!-- Calm Quest & Subject Realm Dock -->
+      <div class="bg-surface border border-line rounded-2xl shadow-card p-5 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 class="text-lg font-extrabold text-ink">Mock Exams</h1>
-            <p id="path-sub" class="text-xs text-muted">Pick one subject, then tap a green step.</p>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-brand">Active Quest Realm</span>
+            <h1 id="active-realm-title" class="text-xl sm:text-2xl font-bold tracking-tight text-ink mt-0.5">Computer Science</h1>
+            <p id="active-realm-plan" class="text-xs text-secondary mt-1">Mock Exams trail · Complete each step to earn XP and lock in mark schemes.</p>
           </div>
-          <div class="flex items-center gap-2">
-            <span id="xp-pill" class="px-2.5 py-1 rounded-full bg-mintSoft text-emeraldDark text-xs font-extrabold tabular-nums">0 XP</span>
-            <button id="btn-replan" type="button" class="px-3 py-1.5 rounded-xl bg-emeraldMain hover:bg-emeraldDark text-white text-xs font-bold">Personalise</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-personalise-path" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-semibold transition-colors">
+              AI Plan Steps
+            </button>
+            <button type="button" id="btn-reset-realm" class="px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-line text-secondary text-xs font-medium transition-colors">
+              Reset Steps
+            </button>
           </div>
         </div>
 
-        <div id="realm-pills" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+        <!-- Subject Realm Pills -->
+        <div id="realm-pills" class="flex gap-2 overflow-x-auto pb-1"></div>
 
-        <!-- 2 calm quests only -->
-        <div id="calm-quests" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1"></div>
+        <!-- 2 Calm Quest Cards (keeps UI uncluttered) -->
+        <div id="quest-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </div>
 
-      <!-- Curving Node Spine -->
-      <div class="bg-white border border-line rounded-3xl p-4 overflow-hidden">
-        <div class="relative w-full max-w-[520px] mx-auto h-[560px]">
-          <svg viewBox="0 0 520 560" class="w-full h-full overflow-visible pointer-events-none" aria-hidden="true">
-            <path id="spine-dotted" d="" fill="none" stroke="#A7F3D0" stroke-width="4" stroke-dasharray="7 9" stroke-linecap="round" />
-            <path id="spine-done" d="" fill="none" stroke="#16A34A" stroke-width="4.5" stroke-linecap="round" />
+      <!-- Curving SVG Bezier Mock Exams Node Trail -->
+      <div class="bg-surface border border-line rounded-2xl shadow-card p-5 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-ink">Mock Exams</h2>
+            <p id="path-progress-label" class="text-xs text-muted">0 / 5 steps completed</p>
+          </div>
+          <span id="path-ai-badge" class="hidden px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-semibold">
+            Personalised by Gemini
+          </span>
+        </div>
+
+        <div class="relative w-full max-w-xl mx-auto">
+          <!-- Spine SVG behind nodes -->
+          <svg id="path-spine-svg" viewBox="0 0 420 560" class="w-full h-[520px] sm:h-[560px] block select-none pointer-events-none" aria-hidden="true">
+            <path id="path-spine-dotted" d="" fill="none" stroke="#B7DEC9" stroke-width="5" stroke-dasharray="1 13" stroke-linecap="round" />
+            <path id="path-spine-done" d="" fill="none" stroke="#059669" stroke-width="5" stroke-linecap="round" />
           </svg>
-          <div id="nodes-layer" class="absolute inset-0"></div>
+
+          <!-- Clickable Nodes Layer -->
+          <div id="path-nodes-layer" class="absolute inset-0 z-10"></div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: FLASHCARDS -->
-    <section id="tab-cards" class="tab-panel hidden space-y-4">
-      <div class="bg-white border border-line rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
-        <select id="fc-subj" class="border border-line rounded-xl px-3 py-1.5 text-xs font-bold bg-canvas">
-          <option value="ALL">All Due Subjects</option>
-        </select>
-        <span class="text-xs font-semibold text-secondary">Remaining: <strong id="fc-rem" class="text-ink tabular-nums">0</strong></span>
-      </div>
-
-      <div id="fc-box" class="bg-white border border-line rounded-3xl p-7 min-h-[240px] flex flex-col justify-between cursor-pointer select-none">
-        <div class="flex justify-between text-xs">
-          <span id="fc-badge" class="px-2.5 py-0.5 rounded-full bg-mintSoft text-emeraldDark font-bold">--</span>
-          <span id="fc-kind" class="font-mono text-muted uppercase">Q&A</span>
+    <!-- ===================================================== -->
+    <!-- TAB 2: FLASHCARDS (SM-2)                              -->
+    <!-- ===================================================== -->
+    <section id="tab-cards" class="tab-panel hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-surface border border-line rounded-2xl shadow-card px-4 py-3">
+        <div class="flex items-center p-1 bg-emerald-50/80 border border-line rounded-xl gap-1">
+          <button type="button" id="fc-view-decks" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-ink shadow-sm">Decks</button>
+          <button type="button" id="fc-view-study" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-secondary">Study</button>
+          <button type="button" id="fc-view-manage" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-secondary">Add / Edit</button>
         </div>
-        <div class="my-5 text-center space-y-3">
-          <div id="fc-front" class="text-lg font-bold text-ink">No due cards right now.</div>
-          <div id="fc-back" class="hidden rounded-xl bg-mintSoft border border-emerald-200 p-3.5 text-sm font-semibold text-emerald-950 whitespace-pre-wrap"></div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-export-json" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white hover:bg-emerald-50 border border-line text-secondary">Export JSON</button>
+          <button type="button" id="btn-export-csv" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white hover:bg-emerald-50 border border-line text-secondary">Export CSV</button>
+          <label class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white hover:bg-emerald-50 border border-line text-secondary cursor-pointer">
+            Import
+            <input id="input-import-file" type="file" accept=".json,.csv,.tsv,.txt" class="hidden" />
+          </label>
         </div>
-        <div class="text-center text-[11px] text-muted">Tap card or press Space</div>
       </div>
 
-      <div id="fc-flip-wrap" class="flex justify-center">
-        <button id="btn-flip" type="button" class="px-7 py-2.5 rounded-xl bg-emeraldMain text-white text-xs font-bold">Show Answer</button>
-      </div>
+      <div id="fc-decks-panel" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
-      <div id="fc-rate-wrap" class="hidden grid grid-cols-4 gap-2">
-        <button type="button" data-q="1" class="fc-q py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">Again</button>
-        <button type="button" data-q="2" class="fc-q py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">Hard</button>
-        <button type="button" data-q="3" class="fc-q py-2.5 rounded-xl bg-mintSoft border border-emerald-300 text-emeraldDark text-xs font-bold">Good</button>
-        <button type="button" data-q="4" class="fc-q py-2.5 rounded-xl bg-emerald-100 border border-emerald-400 text-emerald-900 text-xs font-bold">Easy</button>
-      </div>
-    </section>
-
-    <!-- TAB 3: AI -->
-    <section id="tab-ai" class="tab-panel hidden space-y-4">
-      <div class="bg-white border border-line rounded-3xl p-5 space-y-3">
-        <h2 class="text-base font-extrabold text-ink">Quick AI Tutor & Cards</h2>
-        <div class="flex flex-wrap gap-2">
-          <select id="ai-subj" class="border border-line rounded-xl px-3 py-2 text-xs font-bold bg-canvas"></select>
-          <select id="ai-count" class="border border-line rounded-xl px-3 py-2 text-xs font-bold bg-canvas">
-            <option value="3">3 cards</option>
-            <option value="5" selected>5 cards</option>
-          </select>
+      <div id="fc-study-panel" class="hidden max-w-2xl mx-auto space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <select id="study-deck-select" class="bg-surface border border-line rounded-xl px-3 py-2 text-ink font-medium"></select>
+          <div class="text-secondary"><span id="study-remaining" class="font-bold text-ink tabular-nums">0</span> left · Space flip · 1–4 rate</div>
         </div>
-        <textarea id="ai-input" rows="3" placeholder="Ask a GCSE question or paste a topic..." class="w-full border border-line rounded-2xl p-3 text-xs bg-canvas focus:outline-none focus:border-emeraldMain"></textarea>
-        <div class="flex flex-wrap gap-2">
-          <button id="ai-ask" type="button" class="px-4 py-2 rounded-xl bg-emeraldMain text-white text-xs font-bold">Ask Tutor</button>
-          <button id="ai-make-cards" type="button" class="px-4 py-2 rounded-xl bg-mintSoft text-emeraldDark text-xs font-bold">Make Flashcards</button>
-        </div>
-        <pre id="ai-out" class="hidden rounded-2xl bg-canvas border border-line p-4 text-xs whitespace-pre-wrap max-h-64 overflow-y-auto"></pre>
-      </div>
-    </section>
 
-    <!-- TAB 4: MORE (Planner, Timer, Weakness, Backup) -->
-    <section id="tab-more" class="tab-panel hidden space-y-4">
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div class="bg-white border border-line rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-ink">Focus Timer</span>
-            <span id="pomo-state" class="text-[11px] font-bold text-emeraldDark">Ready</span>
+        <div id="study-card-box" class="bg-surface border border-line rounded-2xl shadow-elevated min-h-[300px] p-7 flex flex-col justify-between cursor-pointer select-none">
+          <div class="flex items-center justify-between text-xs">
+            <span id="study-card-subject" class="px-2.5 py-1 rounded-full bg-emerald-50 font-semibold text-emerald-800">--</span>
+            <span id="study-card-type" class="text-[11px] font-mono text-muted uppercase">Q&A</span>
           </div>
-          <div id="pomo-clock" class="font-mono text-3xl font-bold text-center text-ink tabular-nums">25:00</div>
+          <div class="my-8 text-center space-y-5">
+            <div id="study-card-front" class="text-xl font-semibold text-ink leading-relaxed">No due cards right now.</div>
+            <div id="study-card-divider" class="hidden border-t border-line w-16 mx-auto"></div>
+            <div id="study-card-back" class="hidden text-base text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 whitespace-pre-wrap"></div>
+          </div>
+          <div id="study-flip-hint" class="text-center text-xs text-muted">Tap card or press Space to reveal</div>
+        </div>
+
+        <div id="study-rate-controls" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <button type="button" data-q="1" class="rate-btn py-3 rounded-xl bg-white hover:bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">Again <span id="int-1" class="block font-mono font-normal text-[11px]">10m</span></button>
+          <button type="button" data-q="2" class="rate-btn py-3 rounded-xl bg-white hover:bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold">Hard <span id="int-2" class="block font-mono font-normal text-[11px]">1d</span></button>
+          <button type="button" data-q="3" class="rate-btn py-3 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">Good <span id="int-3" class="block font-mono font-normal text-[11px]">3d</span></button>
+          <button type="button" data-q="4" class="rate-btn py-3 rounded-xl bg-white hover:bg-teal-50 border border-teal-200 text-teal-700 text-xs font-bold">Easy <span id="int-4" class="block font-mono font-normal text-[11px]">6d</span></button>
+        </div>
+
+        <div id="study-show-btn-wrap" class="flex justify-center">
+          <button type="button" id="study-show-answer" class="px-8 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-semibold shadow-sm">Show Answer</button>
+        </div>
+      </div>
+
+      <div id="fc-manage-panel" class="hidden space-y-4">
+        <form id="card-form" class="bg-surface border border-line rounded-2xl shadow-card p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="card-form-title" class="text-sm font-semibold text-ink">Add Flashcard</h3>
+            <span class="text-xs text-muted">Use <code class="font-mono text-brand">{{c1::answer}}</code> for Cloze</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <select id="cf-subject" class="bg-white border border-line rounded-xl px-3 py-2 text-xs text-ink"></select>
+            <select id="cf-type" class="bg-white border border-line rounded-xl px-3 py-2 text-xs text-ink">
+              <option value="qa">Standard Q&A</option>
+              <option value="cloze">Cloze Deletion</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <textarea id="cf-front" rows="2" required placeholder="Front / Question" class="bg-emerald-50/40 border border-line rounded-xl px-3.5 py-2 text-xs text-ink"></textarea>
+            <textarea id="cf-back" rows="2" placeholder="Back / Answer" class="bg-emerald-50/40 border border-line rounded-xl px-3.5 py-2 text-xs text-ink"></textarea>
+          </div>
+          <div class="flex gap-2">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold">Save Card</button>
+            <button type="button" id="cf-cancel-edit" class="hidden px-3 py-2 rounded-xl border border-line text-xs text-secondary">Cancel</button>
+          </div>
+        </form>
+
+        <div class="bg-surface border border-line rounded-2xl shadow-card overflow-hidden">
+          <div class="px-5 py-3 border-b border-line flex items-center justify-between bg-emerald-50/50">
+            <select id="manage-filter-subj" class="bg-white border border-line rounded-lg px-3 py-1.5 text-xs text-ink"></select>
+            <span id="manage-card-count" class="text-xs text-muted tabular-nums">0 cards</span>
+          </div>
+          <div class="overflow-x-auto max-h-[380px]">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-line text-[11px] uppercase text-muted bg-emerald-50/40">
+                  <th class="py-2.5 px-4">Subject</th>
+                  <th class="py-2.5 px-3">Front</th>
+                  <th class="py-2.5 px-3">Back</th>
+                  <th class="py-2.5 px-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="manage-cards-tbody" class="divide-y divide-line/60"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 3: AI TUTOR & GENERATOR                           -->
+    <!-- ===================================================== -->
+    <section id="tab-ai" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-6 bg-surface border border-line rounded-2xl shadow-card flex flex-col h-[540px] overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-line flex items-center justify-between bg-emerald-50/50">
+          <div>
+            <h2 class="text-sm font-semibold text-ink">AI GCSE Tutor</h2>
+            <p class="text-[11px] text-muted">Short mark-scheme explanations</p>
+          </div>
+          <button type="button" id="ai-clear-chat" class="text-xs text-secondary hover:text-ink">Clear</button>
+        </div>
+        <div id="ai-chat-log" class="flex-1 overflow-y-auto p-4 space-y-3 bg-canvas/60">
+          <div class="bg-white border border-line rounded-2xl p-3.5 text-xs text-secondary max-w-[90%]">
+            Ask any GCSE question or paste an answer for mark-scheme feedback.
+          </div>
+        </div>
+        <form id="ai-chat-form" class="p-3 border-t border-line bg-white flex gap-2">
+          <input id="ai-chat-input" type="text" required placeholder="Ask a GCSE question..." class="flex-1 bg-emerald-50/40 border border-line rounded-xl px-3.5 py-2 text-xs text-ink" />
+          <button type="submit" id="ai-chat-send" c     <div id="pomo-clock" class="font-mono text-3xl font-bold text-center text-ink tabular-nums">25:00</div>
           <div class="grid grid-cols-3 gap-2">
             <button id="pomo-go" type="button" class="py-1.5 rounded-xl bg-emeraldMain text-white text-xs font-bold">Start</button>
             <button id="pomo-stop" type="button" class="py-1.5 rounded-xl border border-line text-xs font-bold">Pause</button>
