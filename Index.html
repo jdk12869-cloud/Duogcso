@@ -1,0 +1,377 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#5B46F6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="DuoGCSE" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>DuoGCSE — GCSE Study Command Center</title>
+  <link id="pwa-manifest-link" rel="manifest" href="data:application/manifest+json,{}" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            canvas: '#F5F4FB',
+            surface: '#FFFFFF',
+            ink: '#18182F',
+            secondary: '#52526B',
+            muted: '#8D8DA6',
+            line: '#E4E2F0',
+            violetNode: '#5B46F6',
+            violetDeep: '#432FD8',
+            lilac: '#EDE9FE',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(91, 70, 246, 0.08), transparent 46%),
+        #F5F4FB;
+      color: #18182F;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: env(safe-area-inset-bottom);
+      overscroll-behavior-y: contain;
+    }
+
+    header {
+      padding-top: env(safe-area-inset-top);
+    }
+
+    button, a, select, input, textarea {
+      touch-action: manipulation;
+    }
+
+    .path-node-btn {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+    .path-node-btn:hover {
+      transform: translateY(-3px) scale(1.04);
+    }
+    .path-node-btn:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .cloze-blank {
+      display: inline-block;
+      min-width: 84px;
+      padding: 1px 10px;
+      border-radius: 8px;
+      border: 1.5px dashed #5B46F6;
+      background: #EDE9FE;
+      color: #432FD8;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88em;
+      font-weight: 600;
+      margin: 0 3px;
+    }
+    .cloze-revealed {
+      display: inline-block;
+      padding: 1px 10px;
+      border-radius: 8px;
+      border: 1.5px solid #10B981;
+      background: #ECFDF5;
+      color: #047857;
+      font-weight: 700;
+      margin: 0 3px;
+    }
+
+    /* Game-like 3D realm pill & quest card polish */
+    .realm-pill {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+    .realm-pill:hover {
+      transform: translateY(-2px);
+    }
+    .realm-pill.is-active {
+      box-shadow: 0 3px 0 #432FD8;
+      transform: translateY(-1px);
+    }
+    .quest-btn-3d {
+      box-shadow: 0 3px 0 rgba(24, 24, 47, 0.12);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .quest-btn-3d:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(24, 24, 47, 0.12);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #C9C6DC; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-violetNode/15 selection:text-violetDeep">
+
+  <!-- COMPACT TOP BAR -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-line">
+    <div class="max-w-[1260px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-violetNode text-white font-bold text-sm flex items-center justify-center shadow-sm shrink-0">
+          G
+        </div>
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="font-bold text-sm tracking-tight text-ink">DuoGCSE</span>
+          <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-lilac text-violetDeep text-[11px] font-semibold">
+            Year 11
+          </span>
+        </div>
+
+        <!-- Tabs -->
+        <nav class="hidden md:flex items-center gap-1 ml-3 bg-slate-100/90 p-1 rounded-xl border border-slate-200/70">
+          <button data-tab="path" class="top-tab px-3 py-1 rounded-lg text-xs font-semibold bg-white text-ink shadow-sm">Path</button>
+          <button data-tab="planner" class="top-tab px-3 py-1 rounded-lg text-xs font-medium text-secondary hover:text-ink">Planner</button>
+          <button data-tab="flashcards" class="top-tab px-3 py-1 rounded-lg text-xs font-medium text-secondary hover:text-ink">Flashcards</button>
+          <button data-tab="ai" class="top-tab px-3 py-1 rounded-lg text-xs font-medium text-secondary hover:text-ink">AI Studio</button>
+          <button data-tab="weakness" class="top-tab px-3 py-1 rounded-lg text-xs font-medium text-secondary hover:text-ink flex items-center gap-1.5">
+            <span>Weakness</span>
+            <span id="hdr-weak-count" class="px-1.5 py-0.2 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold tabular-nums">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-install-app" type="button" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-violetNode hover:bg-violetDeep text-white text-xs font-bold shadow-sm transition-colors">
+          Install App
+        </button>
+        <span id="hdr-xp" class="inline-flex items-center px-2.5 py-1 rounded-full bg-violetNode/10 border border-violetNode/25 text-violetDeep text-[11px] font-extrabold tabular-nums">
+          0 XP
+        </span>
+        <span id="hdr-combo" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-fuchsia-50 border border-fuchsia-200 text-fuchsia-700 text-[11px] font-extrabold tabular-nums">
+          1.0x
+        </span>
+        <span id="hdr-countdown" class="hidden lg:inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-secondary text-[11px] font-semibold tabular-nums">
+          --d left
+        </span>
+        <span id="hdr-streak" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-[11px] font-bold tabular-nums">
+          0d streak
+        </span>
+        <button id="open-api-modal" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-slate-50 border border-line text-xs font-semibold text-ink shadow-sm transition-colors">
+          <span id="api-dot" class="w-2 h-2 rounded-full bg-rose-500"></span>
+          <span id="api-label">API Key</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Tab Strip -->
+    <div class="md:hidden flex items-center gap-1 px-3 py-1.5 border-t border-line bg-white/95 overflow-x-auto">
+      <button data-tab="path" class="top-tab px-3 py-1 rounded-lg text-xs font-semibold bg-lilac text-violetDeep whitespace-nowrap">Path</button>
+      <button data-tab="planner" class="top-tab px-3 py-1 rounded-lg text-xs font-medium text-secondary whitespace-nowrap">Planner</button>
+      <button data-tab="flashcards" class="top-tab px-3 py-1 rounded-lg text-xs font-medium text-secondary whitespace-nowrap">Flashcards</button>
+      <button data-tab="ai" class="top-tab px-3 py-1 rounded-lg text-xs font-medium text-secondary whitespace-nowrap">AI Studio</button>
+      <button data-tab="weakness" class="top-tab px-3 py-1 rounded-lg text-xs font-medium text-secondary whitespace-nowrap">Weakness</button>
+    </div>
+  </header>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-ink text-white text-xs font-semibold shadow-lg"></div>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-[1260px] w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ===================================================== -->
+    <!-- TAB 1: MOCK EXAMS CURVING PATH                        -->
+    <!-- ===================================================== -->
+    <section id="tab-path" class="tab-panel">
+      <div class="max-w-4xl mx-auto space-y-4">
+        <!-- Mock Exams Header -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-line/80">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-lilac text-violetDeep flex items-center justify-center text-base">🎓</span>
+            <div>
+              <h1 class="text-xl font-extrabold tracking-tight text-ink">Mock Exams</h1>
+              <p id="path-subtitle" class="text-xs text-muted">Pick a Subject Realm below, then tap any node on the spine.</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btn-ai-replan" class="px-3.5 py-1.5 rounded-xl bg-violetNode hover:bg-violetDeep text-white text-xs font-bold shadow-sm transition-colors">
+              AI Plan Steps
+            </button>
+          </div>
+        </div>
+
+        <!-- QUEST & SUBJECT REALM DOCK (replaces old subject dropdown) -->
+        <div class="rounded-3xl bg-white/90 border border-line p-4 shadow-sm space-y-3.5">
+          <!-- Subject Realm Quest Pills -->
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-secondary">Subject Realms</span>
+            <span id="realm-clear-badge" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full tabular-nums">
+              0/5 steps cleared
+            </span>
+          </div>
+          <div id="subject-realm-dock" class="flex items-center gap-2 overflow-x-auto pb-1">
+            <!-- Populated by renderRealmDock() -->
+          </div>
+
+          <!-- Compact Pinned Quest Cards -->
+          <div id="quest-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1">
+            <!-- Populated by renderQuestDock() -->
+          </div>
+        </div>
+
+        <!-- Centered Curving SVG Bezier Node Path -->
+        <div class="relative mb-10 py-6 px-2 sm:px-6 rounded-3xl bg-white/75 border border-line shadow-sm overflow-hidden">
+          <div class="relative w-full max-w-[540px] mx-auto h-[620px]">
+            <svg viewBox="0 0 540 620" class="w-full h-full overflow-visible pointer-events-none" aria-hidden="true">
+              <path id="path-spine-dotted" d="" fill="none" stroke="#C7C0F8" stroke-width="4" stroke-dasharray="7 9" stroke-linecap="round" />
+              <path id="path-spine-done" d="" fill="none" stroke="#5B46F6" stroke-width="4.5" stroke-linecap="round" />
+            </svg>
+            <div id="path-nodes-layer" class="absolute inset-0"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 2: PLANNER, 7-DAY FORECAST & POMODORO             -->
+    <!-- ===================================================== -->
+    <section id="tab-planner" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-8 bg-white border border-line rounded-2xl p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-ink">Year 11 GCSE Study Planner</h2>
+              <p class="text-xs text-muted">Weighted by exam date, confidence, and overdue SM-2 cards.</p>
+            </div>
+            <label class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-line text-xs font-semibold text-ink cursor-pointer">
+              <input id="toggle-econ" type="checkbox" class="accent-violetNode w-4 h-4 rounded" />
+              <span>Include Economics (OCR J205)</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="p-3 rounded-xl bg-canvas border border-line">
+              <div class="text-[11px] font-semibold text-muted">Reviewed Today</div>
+              <div id="pl-reviewed" class="text-xl font-extrabold text-emerald-600 tabular-nums mt-0.5">0</div>
+            </div>
+            <div class="p-3 rounded-xl bg-canvas border border-line">
+              <div class="text-[11px] font-semibold text-muted">Assigned Target</div>
+              <div id="pl-assigned" class="text-xl font-extrabold text-ink tabular-nums mt-0.5">0</div>
+            </div>
+            <div class="p-3 rounded-xl bg-canvas border border-line">
+              <div class="text-[11px] font-semibold text-muted">Focus Time</div>
+              <div id="pl-mins" class="text-xl font-extrabold text-violetNode tabular-nums mt-0.5">0m</div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-semibold">
+              <span class="text-secondary">Daily Progress</span>
+              <span id="pl-pct" class="text-ink tabular-nums">0%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+              <div id="pl-bar" class="h-full bg-violetNode rounded-full transition-all duration-300" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button id="btn-log-15" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-line text-xs font-semibold text-ink">+15m Session</button>
+            <button id="btn-streak-plus" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-semibold text-amber-800">+1 Streak Day</button>
+          </div>
+        </div>
+
+        <!-- 25/5 Pomodoro -->
+        <div class="lg:col-span-4 bg-white border border-line rounded-2xl p-6 shadow-sm flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-ink">Pomodoro Timer</div>
+              <div id="pomo-status" class="text-[11px] font-semibold text-emerald-600">Ready</div>
+            </div>
+            <div class="flex gap-1 bg-slate-100 p-1 rounded-xl">
+              <button id="pomo-25" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-ink shadow-sm">25/5</button>
+              <button id="pomo-5" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-secondary">5m break</button>
+            </div>
+          </div>
+          <div id="pomo-clock" class="text-center font-mono text-4xl font-bold text-ink tabular-nums py-2">25:00</div>
+          <div class="grid grid-cols-3 gap-2">
+            <button id="pomo-start" class="py-2 rounded-xl bg-violetNode hover:bg-violetDeep text-white text-xs font-semibold">Start</button>
+            <button id="pomo-pause" class="py-2 rounded-xl bg-white hover:bg-slate-50 border border-line text-xs font-semibold text-ink">Pause</button>
+            <button id="pomo-reset" class="py-2 rounded-xl bg-white hover:bg-slate-50 border border-line text-xs font-semibold text-secondary">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7-Day Forecast + Subjects Table -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-4 bg-white border border-line rounded-2xl p-6 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-ink">7-Day Review Forecast</h3>
+            <span id="forecast-total" class="text-xs font-bold text-violetDeep bg-lilac px-2.5 py-0.5 rounded-full tabular-nums">0 cards</span>
+          </div>
+          <div id="forecast-bars" class="flex-1 flex items-end justify-between gap-2 pt-5 pb-2 min-h-[150px] border-b border-line"></div>
+          <div id="forecast-labels" class="flex justify-between gap-2 pt-2 text-[10px] font-semibold text-muted"></div>
+        </div>
+
+        <div class="lg:col-span-8 bg-white border border-line rounded-2xl shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-line flex items-center justify-between">
+            <h3 class="text-sm font-bold text-ink">Subjects & Exam Dates</h3>
+            <span class="text-[11px] text-muted">Editable targets, dates & confidence</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-line text-[10px] font-bold uppercase text-muted">
+                  <th class="py-2.5 px-4">Subject</th>
+                  <th class="py-2.5 px-2">Board</th>
+                  <th class="py-2.5 px-2">Target</th>
+                  <th class="py-2.5 px-2">Exam Date</th>
+                  <th class="py-2.5 px-2">Conf</th>
+                  <th class="py-2.5 px-4 text-right">Due</th>
+                </tr>
+              </thead>
+              <tbody id="subjects-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 3: FLASHCARDS (SM-2 Q&A + CLOZE + IMPORT/EXPORT)  -->
+    <!-- ===================================================== -->
+    <section id="tab-flashcards" class="tab-panel hidden space-y-5">
+      <div class="bg-white border border-line rounded-2xl p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5">
+          <button id="fc-tab-study" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-violetNode text-white">SM-2 Study</button>
+          <button id="fc-tab-manage" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-secondary hover:text-ink">Add / Manage</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="fc-deck-select" class="bg-white border border-line rounded-xl px-3 py-1.5 text-xs font-semibold text-ink">
+            <option value="ALL">All Due Subjects</option>
+          </select>
+          <button id="btn-exp-json" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-line text-xs font-semibold text-ink">Export JSON</button>
+          <button id="btn-exp-csv" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-line text-xs font-semibold text-ink">Export CSV</button>
+          <label class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-line text-xs font-semibold text-ink cursor-pointer">
+            Import
+            <input id="inp-import-file" type="file" accept=".json,.csv,.tsv,.txt" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- SM-2 Study -->
+      <div id="fc-study-view" class="max-w-2xl mx-auto space-y-4">
+        <div class="flex items-center justify-between text-xs text-secondary px-1">
+          <span>Remaining: <strong id="fc-remaining" class="text-ink tabular-nums">0</strong></span>
+          <span class="font-mono text-[11px] text-muted">Space = flip · 1–4 = rate</span>
+        </div>
+
+        <div id="fc-card-stage" class="bg-white border border-line rounded-2xl p-8 min-h-[270px] shadow-sm flex flex-col justify-between cursor-pointer select-none">
+          <div class="flex items-center justify-between text-xs">
+            <span id="fc-subj-badge" class="px-2.5 py-0.5 rounded-full bg-lilac text-violetDeep font-bold">--</span>
+            <span id="fc-type-badge" class="font-mo
